@@ -51,9 +51,7 @@ def get_top_tourist_attractions(country_name):
             return [place.get("name") for place in places_data]
         
 
-
-
-country_name = input("Enter the country name: ")
+country_name = input("Enter the country name: ") # replace with json input from UI
 
 response = get_top_tourist_attractions(country_name)
 
