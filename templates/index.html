@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Weather & Travel Explorer</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #e5f2fa;
+            margin: 0;
+            padding: 30px;
+            text-align: center;
+            color: #183b56;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .weather-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .weather-card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            flex: 1;
+            min-width: 220px;
+            box-shadow: 0 5px 15px #00000010;
+        }
+
+        .temperature {
+            font-size: 55px;
+            font-weight: bold;
+            color: #2193b0;
+            margin: 25px 0;
+        }
+
+        .detail {
+            background: #f1f5f9;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+        }
+
+        .distance-card {
+            background: white;
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 20px;
+        }
+
+        .distance-value {
+            font-size: 35px;
+            font-weight: bold;
+            color: #2193b0;
+        }
+
+        footer {
+            margin-top: 25px;
+            color: #64748b;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Weather & Travel Explorer</h1>
+
+        <div class="weather-container">
+
+            <!-- Current Location Weather -->
+
+            <div class="weather-card">
+
+                <h3>Current Location</h3>
+
+                <h2>{{ current_city }}</h2>
+
+                <div class="temperature">
+                    {{ current_weather.temperature_2m }}°C
+                </div>
+
+                <div class="detail">
+                    Feels Like:
+                    {{ current_weather.apparent_temperature }}°C
+                </div>
+
+                <div class="detail">
+                    Humidity:
+                    {{ current_weather.relative_humidity_2m }}%
+                </div>
+
+                <div class="detail">
+                    Wind Speed:
+                    {{ current_weather.wind_speed_10m }} km/h
+                </div>
+
+            </div>
+
+            <!-- Destination Weather -->
+
+            <div class="weather-card">
+
+                <h3>Destination</h3>
+
+                <h2>{{ destination_city }}</h2>
+
+                <div class="temperature">
+                    {{ destination_weather.temperature_2m }}°C
+                </div>
+
+                <div class="detail">
+                    Feels Like:
+                    {{ destination_weather.apparent_temperature }}°C
+                </div>
+
+                <div class="detail">
+                    Humidity:
+                    {{ destination_weather.relative_humidity_2m }}%
+                </div>
+
+                <div class="detail">
+                    Wind Speed:
+                    {{ destination_weather.wind_speed_10m }} km/h
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Distance Section -->
+
+        <div class="distance-card">
+
+            <h2>Distance Between Locations</h2>
+
+            <p>
+                {{ current_city }}
+                ✈️
+                {{ destination_city }}
+            </p>
+
+            <div class="distance-value">
+                {{ distance }} km
+            </div>
+
+            <p>Straight-line distance</p>
+
+        </div>
+
+        <footer>
+            Powered by Open-Meteo API
+        </footer>
+
+    </div>
+
+</body>
+
+</html>
