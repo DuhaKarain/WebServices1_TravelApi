@@ -7,10 +7,6 @@ import os
  
 from dotenv import load_dotenv 
 
-# ui 
- 
-import streamlit as st
-
 load_dotenv() 
 
 import requests
@@ -51,19 +47,8 @@ def get_top_tourist_attractions(country_name):
         if places_response.status_code == 200:
             places_data = places_response.json()
             return list(dict.fromkeys(place.get("name") for place in places_data))
-        
-
-
-country_name = st.text_input("Destination Country")
-if country_name:
-    st.write(f"{country_name} is a great choice for your next trip! Learn more about {country_name}'s currency, weather, and tourist attractions:")
-
+        return []
  
-if st.button("Go!", type="primary", width=100):
-    response = get_top_tourist_attractions(country_name)
-    st.write(f"Check out these tourist attractions in {country_name}:")
-    for attraction in response:
-        st.markdown(f"- {attraction}")
     
  
  
