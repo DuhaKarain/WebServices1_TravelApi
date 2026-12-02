@@ -448,16 +448,27 @@ def home():
     # 6. Get current location coordinates
     # -------------------------------------
 
-    # Get current location coordinates
     if location:
+
+     # Try to get coordinates using Open-Meteo
+     current_coordinates = get_destination_coordinates(
+        location["country"]
+     )
+
+     # If Open-Meteo fails, use IPstack coordinates
+     if not current_coordinates:
+
+        current_coordinates = {
+            "latitude": location.get("latitude"),
+            "longitude": location.get("longitude")
+        }
+
+        # Check if IPstack coordinates are available
         if (
-                location.get("latitude") is not None
-                and location.get("longitude") is not None
+            current_coordinates["latitude"] is None
+            or current_coordinates["longitude"] is None
         ):
-            current_coordinates = {
-                "latitude": location["latitude"],
-                "longitude": location["longitude"]
-            }
+            current_coordinates = None
 
     # -------------------------------------
     # 7. Get destination coordinates
