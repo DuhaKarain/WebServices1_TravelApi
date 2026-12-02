@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Travel Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #263859;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            color: #263859;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        input[readonly] {
+            background: #f0f2f5;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 7px;
+            background: #263859;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3b527c;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .info {
+            background: #eef4ff;
+            padding: 15px;
+            border-radius: 7px;
+            margin-top: 15px;
+        }
+
+        .success {
+            background: #e8f7ed;
+            padding: 15px;
+            border-radius: 7px;
+            margin-top: 15px;
+            line-height: 1.8;
+        }
+
+        .error {
+            background: #ffecec;
+            color: #a00000;
+            padding: 12px;
+            border-radius: 7px;
+            margin-top: 15px;
+        }
+
+        .muted {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Smart Travel Assistant</h1>
+
+    <!-- User Location Section -->
+    <div class="card">
+
+        <h2>Your Current Location</h2>
+
+        {% if location %}
+
+            <div class="info">
+                <p><strong>IP Address:</strong> {{ location.ip }}</p>
+                <p><strong>Country:</strong> {{ location.country }}</p>
+
+                {% if user_currency %}
+                    <p>
+                        <strong>Your Currency:</strong>
+                        {{ user_currency.code }} - {{ user_currency.name }}
+                        {{ user_currency.symbol }}
+                    </p>
+                {% else %}
+                    <p class="muted">
+                        Unable to detect your currency.
+                    </p>
+                {% endif %}
+            </div>
+
+        {% else %}
+
+            <div class="error">
+                Unable to detect your current location.
+                Please check your IPstack API key.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Destination Section -->
+    <div class="card">
+
+        <h2>Choose Your Destination</h2>
+
+        <form method="POST">
+
+            <input type="hidden" name="action" value="destination">
+
+           <label for="destination">Destination Country:</label>
+
+            <input
+            type="text"
+            id="destination"
+            name="destination"
+            placeholder="Enter a country name (e.g. Türkiye)"
+            value="{{ destination }}"
+            required
+        >
+
+            <button type="submit">
+                Find Destination
+            </button>
+
+        </form>
+
+        {% if destination_country %}
+
+            <div class="info">
+
+                <p>
+                    <strong>Destination Country:</strong>
+                    {{ destination_country.name }}
+                </p>
+
+                {% if destination_currency %}
+
+                    <p>
+                        <strong>Destination Currency:</strong>
+                        {{ destination_currency.code }}
+                        - {{ destination_currency.name }}
+                        {{ destination_currency.symbol }}
+                    </p>
+
+                {% else %}
+
+                    <p class="muted">
+                        Currency information is not available.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+        {% if destination_error %}
+            <div class="error">
+                {{ destination_error }}
+            </div>
+        {% endif %}
+
+    </div>
+
+
+    <!-- Currency Converter Section -->
+    <div class="card">
+
+        <h2>Currency Converter</h2>
+
+        <p class="muted">
+            The currencies are detected automatically from your location
+            and destination.
+        </p>
+
+        <form method="POST">
+
+            <input type="hidden" name="action" value="convert">
+
+            <label for="amount">Amount:</label>
+
+            <input
+                type="number"
+                id="amount"
+                name="amount"
+                placeholder="Enter amount"
+                min="0.01"
+                step="any"
+                required
+            >
+
+            <label>From Currency:</label>
+
+            <input
+                type="text"
+                value="{% if user_currency %}{{ user_currency.code }} - {{ user_currency.name }}{% else %}Not detected{% endif %}"
+                readonly
+            >
+
+            <label>To Currency:</label>
+
+            <input
+                type="text"
+                value="{% if destination_currency %}{{ destination_currency.code }} - {{ destination_currency.name }}{% else %}Choose a destination first{% endif %}"
+                readonly
+            >
+
+            <button
+                type="submit"
+                {% if not user_currency or not destination_currency %}disabled{% endif %}
+            >
+                Convert
+            </button>
+
+        </form>
+
+        {% if conversion %}
+
+            <div class="success">
+
+                <h3>Conversion Result</h3>
+
+                <p>
+                    <strong>
+                        {{ conversion.amount }}
+                        {{ user_currency.code }}
+                    </strong>
+                    =
+                    <strong>
+                        {{ conversion.converted }}
+                        {{ destination_currency.code }}
+                    </strong>
+                </p>
+
+                <p>
+                    <strong>Exchange Rate:</strong>
+                    1 {{ user_currency.code }}
+                    = {{ conversion.rate }}
+                    {{ destination_currency.code }}
+                </p>
+
+                <p>
+                    <strong>Rate Date:</strong>
+                    {{ conversion.date }}
+                </p>
+
+            </div>
+
+        {% endif %}
+
+        {% if currency_error %}
+
+            <div class="error">
+                {{ currency_error }}
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
+"""
