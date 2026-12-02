@@ -1,10 +1,17 @@
 import os
+from dotenv import load_dotenv
 import requests, math
-from flask import Flask, request, session, render_template
+from flask import Flask, request, session, render_template, jsonify, send_from_directory
+import requests
 
 app = Flask(__name__)
 
 # Secret key used to keep session data between requests
+
+load_dotenv()
+
+OPENTRIPMAP_API_KEY = os.getenv("OPENTRIPMAP_API_KEY")
+
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
 API_KEY = os.getenv("IPSTACK_API_KEY")
@@ -79,11 +86,11 @@ def get_country_currency(country_code):
 
         # isinstance is a built-in function in Python that checks the type of a variable.
         if isinstance(currencies, list):
-            # We converted the List into a Dictionary.
+            # We converted the List into a dictionary.
             currency_data = { currency["code"]: currency
                 for currency in currencies
             }
-        # If `currencies` is not of type `List`, we assume it is a `Dictionary`.
+        # If currencies is not of type List, we assume it is a dictionary.
         else:
             currency_data = currencies
 
@@ -108,6 +115,7 @@ def get_country_currency(country_code):
 def get_destination_country(country_name):
     try:
         url = f"https://countries.dev/name/{country_name}"
+        dest_country = country_name
 
         response = requests.get(url, timeout=10)
         response.raise_for_status()
@@ -262,9 +270,9 @@ def calculate_distance(lat1, lon1, lat2, lon2):
 @app.route("/", methods=["GET", "POST"])
 def home():
 
-    # ==========================================
+    # -------------------------------------
     # 1. Get current location from session
-    # ==========================================
+    # -------------------------------------
 
     # Always get fresh location data from IP API
     location = session.get("user_location")
@@ -275,9 +283,9 @@ def home():
         if location:
             session["user_location"] = location
 
-    # ==========================================
+    # -------------------------------------
     # 2. Detect current currency
-    # ==========================================
+    # -------------------------------------
 
     user_currency = None
 
@@ -286,18 +294,18 @@ def home():
             location["country_code"]
         )
 
-    # ==========================================
+    # -------------------------------------
     # 3. Restore destination information
-    # ==========================================
+    # -------------------------------------
 
     destination = session.get("destination", "")
 
     destination_country = session.get("destination_country")
     destination_currency = session.get("destination_currency")
 
-    # ==========================================
+    # -------------------------------------
     # 4. Initialize variables
-    # ==========================================
+    # -------------------------------------
 
     current_weather = None
     destination_weather = None
@@ -312,9 +320,9 @@ def home():
     currency_error = None
     weather_error = None
 
-    # ==========================================
+    # -------------------------------------
     # 5. Handle user requests
-    # ==========================================
+    # -------------------------------------
 
     if request.method == "POST":
 
@@ -436,9 +444,9 @@ def home():
                     "Please enter a valid amount."
                 )
 
-    # ==========================================
+    # -------------------------------------
     # 6. Get current location coordinates
-    # ==========================================
+    # -------------------------------------
 
     # Get current location coordinates
     if location:
@@ -451,9 +459,9 @@ def home():
                 "longitude": location["longitude"]
             }
 
-    # ==========================================
+    # -------------------------------------
     # 7. Get destination coordinates
-    # ==========================================
+    # -------------------------------------
 
     if destination_country:
 
@@ -463,8 +471,7 @@ def home():
 
     # ==========================================
     # 8. Get current location weather
-    # ==========================================
-
+    # -------------------------------------
     try:
 
         if current_coordinates:
@@ -479,9 +486,9 @@ def home():
         print("Current weather error:", error)
         weather_error = "Unable to retrieve weather information."
 
-    # ==========================================
+    # -------------------------------------
     # 9. Get destination weather
-    # ==========================================
+    # -------------------------------------
 
     try:
 
@@ -497,9 +504,9 @@ def home():
         print("Destination weather error:", error)
         weather_error = "Unable to retrieve destination weather."
 
-    # ==========================================
+    # -------------------------------------
     # 10. Calculate distance
-    # ==========================================
+    # -------------------------------------
 
     if current_coordinates and destination_coordinates:
 
@@ -510,9 +517,9 @@ def home():
             destination_coordinates["longitude"]
         )
 
-    # ==========================================
+    # -------------------------------------
     # 11. Render combined interface
-    # ==========================================
+    # -------------------------------------
 
     return render_template(
 
@@ -548,6 +555,72 @@ def home():
         weather_error=weather_error
 
     )
+
+ # -------------------------------------
+ # Get Tourist Attractions using OpenTripMap API
+ # -------------------------------------
+
+
+url = "https://api.opentripmap.com/0.1/en/places"
+
+
+def get_top_tourist_attractions(country_name):
+    geo_url = f"{url}/geoname"
+
+    geo_params = {
+        "name": country_name,
+        "apikey": OPENTRIPMAP_API_KEY
+    }
+
+    geo_response = requests.get(geo_url, params=geo_params)
+
+    if geo_response.status_code == 200:
+        geo_data = geo_response.json()
+        lat = geo_data.get("lat")
+        lon = geo_data.get("lon")
+
+        places_url = f"{url}/radius"
+
+        places_params = {
+            "radius": 50000,
+            "lon": lon,
+            "lat": lat,
+            "kinds": "interesting_places,museums,monuments,cultural,historic,natural",
+            "rate": 3,
+            "format": "json",
+            "limit": 5,
+            "apikey": OPENTRIPMAP_API_KEY
+        }
+
+        places_response = requests.get(places_url, params=places_params)
+
+        if places_response.status_code == 200:
+            places_data = places_response.json()
+            return list(dict.fromkeys(place.get("name") for place in places_data))
+        return []
+
+
+# JS part
+
+@app.route("/attractions", methods=["POST"])
+def attractions():
+    country = session.get("destination")
+
+    if not country:
+       return jsonify({"error": "Please select a destination first"}), 400
+
+    result = get_top_tourist_attractions(country)
+    return jsonify(result)
+
+
+@app.route("/script.js")
+def javascript():
+    return send_from_directory(app.root_path, "script.js")
+
+@app.route("/style.css")
+def stylesheet():
+    return send_from_directory(app.root_path, "style.css")
+
 
 # --------------------------------------------------
 # Run Flask Application

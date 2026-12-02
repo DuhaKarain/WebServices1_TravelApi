@@ -5,7 +5,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <script src="{{ url_for('javascript') }}" defer></script>
+    <link rel="stylesheet" href="{{ url_for('stylesheet') }}">
     <title>Smart Travel Assistant</title>
 
     <style>
@@ -649,6 +650,12 @@
         {% endif %}
 
     </div>
+ 
+    <h2>Top Attractions</h2>
+    <p>Discover the top attractions around your destination!</p>
+    <button onClick="searchAttractions()">Go!</button>
+    <div id="results"></div>
+
 
 
     <!-- ================================= -->
@@ -656,8 +663,6 @@
     <!-- ================================= -->
 
     <footer>
-
-        Powered by Open-Meteo API
 
         <br><br>
 
