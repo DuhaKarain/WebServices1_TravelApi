@@ -1,0 +1,672 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Travel Assistant</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #e5f2fa;
+            margin: 0;
+            padding: 30px;
+            color: #183b56;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #263859;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #263859;
+            margin-top: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 22px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px #00000010;
+        }
+
+        .info {
+            background: #eef4ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            line-height: 1.8;
+        }
+
+        .success {
+            background: #e8f7ed;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            line-height: 1.8;
+        }
+
+        .error {
+            background: #ffecec;
+            color: #a00000;
+            padding: 12px;
+            border-radius: 7px;
+            margin-top: 15px;
+        }
+
+        .muted {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        input[readonly] {
+            background: #f0f2f5;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 7px;
+            background: #263859;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3b527c;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .weather-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .weather-card {
+            background: #f8fbff;
+            padding: 22px;
+            border-radius: 15px;
+            flex: 1;
+            min-width: 260px;
+            box-shadow: 0 3px 10px #00000008;
+            text-align: center;
+        }
+
+        .temperature {
+            font-size: 48px;
+            font-weight: bold;
+            color: #2193b0;
+            margin: 20px 0;
+        }
+
+        .detail {
+            background: #eef4ff;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+        }
+
+        .distance-card {
+            text-align: center;
+        }
+
+        .distance-value {
+            font-size: 38px;
+            font-weight: bold;
+            color: #2193b0;
+            margin: 20px 0;
+        }
+
+        .distance-route {
+            font-size: 18px;
+            color: #64748b;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 15px;
+            }
+
+            .weather-card {
+                min-width: 100%;
+            }
+
+            .temperature {
+                font-size: 40px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Smart Travel Assistant</h1>
+
+
+    <!-- ================================= -->
+    <!-- Current Location Section -->
+    <!-- ================================= -->
+
+    <div class="card">
+
+        <h2>Your Current Location</h2>
+
+        {% if location %}
+
+            <div class="info">
+
+                <p>
+                    <strong>IP Address:</strong>
+                    {{ location.ip }}
+                </p>
+
+                <p>
+                    <strong>Country:</strong>
+                    {{ location.country }}
+                </p>
+
+                {% if user_currency %}
+
+                    <p>
+                        <strong>Your Currency:</strong>
+                        {{ user_currency.code }}
+                        -
+                        {{ user_currency.name }}
+                        {{ user_currency.symbol }}
+                    </p>
+
+                {% else %}
+
+                    <p class="muted">
+                        Unable to detect your currency.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        {% else %}
+
+            <div class="error">
+
+                Unable to detect your current location.
+                Please check your IPstack API key.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- Destination Section -->
+    <!-- ================================= -->
+
+    <div class="card">
+
+        <h2>Choose Your Destination</h2>
+
+        <form method="POST">
+
+            <input
+                type="hidden"
+                name="action"
+                value="destination"
+            >
+
+            <label for="destination">
+                Destination Country:
+            </label>
+
+            <input
+                type="text"
+                id="destination"
+                name="destination"
+                placeholder="Enter a country name (e.g. France)"
+                value="{{ destination }}"
+                required
+            >
+
+            <button type="submit">
+                Find Destination
+            </button>
+
+        </form>
+
+
+        {% if destination_country %}
+
+            <div class="info">
+
+                <p>
+                    <strong>Destination Country:</strong>
+                    {{ destination_country.name }}
+                </p>
+
+                {% if destination_currency %}
+
+                    <p>
+                        <strong>Destination Currency:</strong>
+
+                        {{ destination_currency.code }}
+                        -
+                        {{ destination_currency.name }}
+                        {{ destination_currency.symbol }}
+
+                    </p>
+
+                {% else %}
+
+                    <p class="muted">
+                        Currency information is not available.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+
+        {% if destination_error %}
+
+            <div class="error">
+                {{ destination_error }}
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- Weather Section -->
+    <!-- ================================= -->
+
+    <div class="card">
+
+        <h2>Weather Information</h2>
+
+        <div class="weather-container">
+
+
+            <!-- Current Weather -->
+
+            <div class="weather-card">
+
+                <h3>Current Location</h3>
+
+                <h2>
+                    {{ current_city or "Unknown" }}
+                </h2>
+
+                {% if current_weather %}
+
+                    <div class="temperature">
+
+                        {{ current_weather.temperature_2m }}°C
+
+                    </div>
+
+                    <div class="detail">
+
+                        Feels Like:
+
+                        {{ current_weather.apparent_temperature }}°C
+
+                    </div>
+
+                    <div class="detail">
+
+                        Humidity:
+
+                        {{ current_weather.relative_humidity_2m }}%
+
+                    </div>
+
+                    <div class="detail">
+
+                        Wind Speed:
+
+                        {{ current_weather.wind_speed_10m }} km/h
+
+                    </div>
+
+                {% else %}
+
+                    <p class="muted">
+                        Current weather is not available.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Destination Weather -->
+
+            <div class="weather-card">
+
+                <h3>Destination</h3>
+
+                <h2>
+                    {{ destination_city or "Not selected" }}
+                </h2>
+
+                {% if destination_weather %}
+
+                    <div class="temperature">
+
+                        {{ destination_weather.temperature_2m }}°C
+
+                    </div>
+
+                    <div class="detail">
+
+                        Feels Like:
+
+                        {{ destination_weather.apparent_temperature }}°C
+
+                    </div>
+
+                    <div class="detail">
+
+                        Humidity:
+
+                        {{ destination_weather.relative_humidity_2m }}%
+
+                    </div>
+
+                    <div class="detail">
+
+                        Wind Speed:
+
+                        {{ destination_weather.wind_speed_10m }} km/h
+
+                    </div>
+
+                {% else %}
+
+                    <p class="muted">
+                        Select a destination to view its weather.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% if weather_error %}
+
+            <div class="error">
+                {{ weather_error }}
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- Distance Section -->
+    <!-- ================================= -->
+
+    <div class="card distance-card">
+
+        <h2>Distance Between Locations</h2>
+
+        <p class="distance-route">
+
+            {{ current_city or "Current Location" }}
+
+            ✈️
+
+            {{ destination_city or "Destination" }}
+
+        </p>
+
+        {% if distance is not none %}
+
+            <div class="distance-value">
+
+                {{ distance }} km
+
+            </div>
+
+            <p class="muted">
+                Straight-line distance between locations
+            </p>
+
+        {% else %}
+
+            <p class="muted">
+                Distance will appear after selecting a destination
+                and detecting both locations.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- Currency Converter Section -->
+    <!-- ================================= -->
+
+    <div class="card">
+
+        <h2>Currency Converter</h2>
+
+        <p class="muted">
+
+            Currencies are detected automatically from
+            your current location and destination.
+
+        </p>
+
+
+        <form method="POST">
+
+            <input
+                type="hidden"
+                name="action"
+                value="convert"
+            >
+
+            <label for="amount">
+                Amount:
+            </label>
+
+            <input
+                type="number"
+                id="amount"
+                name="amount"
+                placeholder="Enter amount"
+                min="0.01"
+                step="any"
+                required
+            >
+
+
+            <label>
+                From Currency:
+            </label>
+
+            <input
+                type="text"
+                value="{% if user_currency %}{{ user_currency.code }} - {{ user_currency.name }}{% else %}Not detected{% endif %}"
+                readonly
+            >
+
+
+            <label>
+                To Currency:
+            </label>
+
+            <input
+                type="text"
+                value="{% if destination_currency %}{{ destination_currency.code }} - {{ destination_currency.name }}{% else %}Choose a destination first{% endif %}"
+                readonly
+            >
+
+
+            <button
+                type="submit"
+                {% if not user_currency or not destination_currency %}
+                    disabled
+                {% endif %}
+            >
+
+                Convert
+
+            </button>
+
+        </form>
+
+
+        <!-- Conversion Result -->
+
+        {% if conversion %}
+
+            <div class="success">
+
+                <h3>Conversion Result</h3>
+
+                <p>
+
+                    <strong>
+
+                        {{ conversion.amount }}
+
+                        {{ user_currency.code }}
+
+                    </strong>
+
+                    =
+
+                    <strong>
+
+                        {{ conversion.converted }}
+
+                        {{ destination_currency.code }}
+
+                    </strong>
+
+                </p>
+
+
+                <p>
+
+                    <strong>Exchange Rate:</strong>
+
+                    1 {{ user_currency.code }}
+
+                    =
+
+                    {{ conversion.rate }}
+
+                    {{ destination_currency.code }}
+
+                </p>
+
+
+                <p>
+
+                    <strong>Rate Date:</strong>
+
+                    {{ conversion.date }}
+
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+        {% if currency_error %}
+
+            <div class="error">
+
+                {{ currency_error }}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- Footer -->
+    <!-- ================================= -->
+
+    <footer>
+
+        Powered by Open-Meteo API
+
+        <br><br>
+
+        Smart Travel Assistant
+
+    </footer>
+
+</div>
+
+</body>
+
+</html>
