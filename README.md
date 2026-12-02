@@ -4,6 +4,6 @@ This repository contains the first project for the web services course, a combin
 
 Travel Assistant API Web Services Course
 with Professor Ahmad Hamo
-By Duha Karain 1230035, Baraa Far -, and Misk Mashahra -
+By Duha Karain 1230035, Baraa Far -, and Misk Mashahra 1231150
 
 This application combines three open-source APIs, namely IPRouter, Openmeteo, and OpenTripMap. The application takes a destination country as input. Firstly, the IPRouter API locates the location of the user using the device's IP address. Using that information, it compares between the user's country's weather and the destination's. Finally, at most five tourist attractions are returned using OpenTripMap.
